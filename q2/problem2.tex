@@ -1,0 +1,149 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{boxedminipage}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{EE 541 --- Spring 2026}
+\lhead{Homework \#3}
+\rfoot{Page \thepage}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bK}{\mathbf{K}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\bQ}{\mathbf{Q}}
+
+\begin{document}
+
+\begin{center}
+{\Large \textbf{Homework \#3 --- Problem 2}} \\[6pt]
+{\large EE 541: A Computational Introduction to Deep Learning} \\[4pt]
+Spring 2026
+\end{center}
+
+\vspace{0.3cm}
+
+\section*{Problem 2: Eigenanalysis of Covariance Matrix and PCA}
+
+Given zero-mean $\bX \in \R^3$ with covariance matrix
+\[
+\bK = \begin{bmatrix} 4 & -1 & 2 \\ -1 & 5 & -1 \\ 2 & -1 & 3 \end{bmatrix}.
+\]
+
+\subsection*{Part (a): Eigenvalues and eigenvectors}
+
+We solve $\det(\bK - \lambda \bI) = 0$. Expanding the determinant:
+\begin{align*}
+\det(\bK - \lambda \bI) &= \det \begin{bmatrix} 4-\lambda & -1 & 2 \\ -1 & 5-\lambda & -1 \\ 2 & -1 & 3-\lambda \end{bmatrix}.
+\end{align*}
+
+Expanding along the first row:
+\begin{align*}
+&= (4-\lambda)\bigl[(5-\lambda)(3-\lambda) - 1\bigr] + 1\bigl[(-1)(3-\lambda) - (-1)(2)\bigr] + 2\bigl[(-1)(-1) - (5-\lambda)(2)\bigr] \\
+&= (4-\lambda)(\lambda^2 - 8\lambda + 14) + (\lambda - 1) + 2(2\lambda - 9).
+\end{align*}
+
+After expanding and collecting terms:
+\[
+-\lambda^3 + 12\lambda^2 - 41\lambda + 37 = 0 \quad\Longrightarrow\quad \lambda^3 - 12\lambda^2 + 41\lambda - 37 = 0.
+\]
+
+Quick sanity check: $\text{tr}(\bK) = 4 + 5 + 3 = 12$ (matches $-$ coefficient of $\lambda^2$), and $\det(\bK) = 4(14) + 1(-1) + 2(-9) = 37$ (matches constant term). \checkmark
+
+The rational root theorem gives candidates $\lambda \in \{1, 37\}$, but $1 - 12 + 41 - 37 = -7 \neq 0$. So the roots are irrational. Solving numerically (or using the cubic formula):
+
+\[
+\boxed{\lambda_1 \approx 6.7145, \quad \lambda_2 \approx 3.8567, \quad \lambda_3 \approx 1.4288}
+\]
+
+Verification: $\lambda_1 + \lambda_2 + \lambda_3 = 12.000$ \checkmark, $\;\lambda_1 \lambda_2 \lambda_3 = 37.000$ \checkmark.
+
+\medskip
+
+\textit{Note:} Since the eigenvalues are irrational roots of $\lambda^3 - 12\lambda^2 + 41\lambda - 37 = 0$, I computed them numerically. For the eigenvectors, I solve $(\bK - \lambda_k \bI)\be_k = 0$ for each eigenvalue and normalize.
+
+\[
+\lambda_1 \approx 6.7145, \quad \be_1 \approx \begin{bmatrix} -0.5962 \\ 0.6346 \\ -0.4918 \end{bmatrix}
+\]
+\[
+\lambda_2 \approx 3.8567, \quad \be_2 \approx \begin{bmatrix} 0.5341 \\ 0.7708 \\ 0.3472 \end{bmatrix}
+\]
+\[
+\lambda_3 \approx 1.4288, \quad \be_3 \approx \begin{bmatrix} 0.5994 \\ -0.0557 \\ -0.7985 \end{bmatrix}
+\]
+
+Verification: $\lambda_1 + \lambda_2 + \lambda_3 = 12 = \text{tr}(\bK)$ \checkmark, $\;\lambda_1 \lambda_2 \lambda_3 = 37 = \det(\bK)$ \checkmark.
+
+These eigenvectors are orthonormal: $\be_i^T \be_j = \delta_{ij}$.
+
+\subsection*{Part (b): Spectral decomposition}
+
+By the spectral theorem, since $\bK$ is a real symmetric matrix, it can be diagonalized as
+\[
+\bK = \bQ \mathbf{\Lambda} \bQ^T
+\]
+where $\bQ = [\be_1 \; \be_2 \; \be_3]$ is the orthogonal matrix of eigenvectors and $\mathbf{\Lambda} = \text{diag}(\lambda_1, \lambda_2, \lambda_3)$.
+
+This can be written as:
+\[
+\bK = \sum_{k=1}^{3} \lambda_k \be_k \be_k^T.
+\]
+
+\textbf{Proof:} Since $\bK$ is real and symmetric, the spectral theorem guarantees the existence of an orthonormal eigenbasis $\{\be_1, \be_2, \be_3\}$. We have $\bK \be_k = \lambda_k \be_k$ for each $k$. Now, for any vector $\mathbf{v}$, we can write $\mathbf{v} = \sum_{k=1}^3 (\be_k^T \mathbf{v}) \be_k$ (expansion in the orthonormal basis). Then:
+\[
+\bK \mathbf{v} = \sum_{k=1}^3 (\be_k^T \mathbf{v}) \bK \be_k = \sum_{k=1}^3 (\be_k^T \mathbf{v}) \lambda_k \be_k = \sum_{k=1}^3 \lambda_k (\be_k \be_k^T) \mathbf{v} = \left(\sum_{k=1}^3 \lambda_k \be_k \be_k^T\right) \mathbf{v}.
+\]
+Since this holds for all $\mathbf{v}$, we conclude $\bK = \sum_{k=1}^3 \lambda_k \be_k \be_k^T$. $\square$
+
+\subsection*{Part (c): KL expansion}
+
+Define $Z_k = \be_k^T \bX$ for $k = 1, 2, 3$. Then:
+\[
+\bX = \sum_{k=1}^3 Z_k \be_k
+\]
+since $\{\be_k\}$ forms an orthonormal basis and $Z_k$ is the projection of $\bX$ onto $\be_k$.
+
+The $Z_k$ are uncorrelated with zero mean:
+\begin{itemize}
+    \item $\E[Z_k] = \be_k^T \E[\bX] = 0$ since $\bX$ is zero-mean.
+    \item $\E[Z_j Z_k] = \be_j^T \E[\bX \bX^T] \be_k = \be_j^T \bK \be_k = \be_j^T (\lambda_k \be_k) = \lambda_k \delta_{jk}$.
+\end{itemize}
+
+So $\text{Var}(Z_k) = \lambda_k$ and $\text{Cov}(Z_j, Z_k) = 0$ for $j \neq k$, confirming the KL expansion.
+
+\[
+\boxed{\bX = Z_1 \be_1 + Z_2 \be_2 + Z_3 \be_3, \quad Z_k = \be_k^T \bX, \quad \E[Z_k^2] = \lambda_k}
+\]
+
+\subsection*{Part (d): Two-component PCA approximation}
+
+The two largest eigenvalues are $\lambda_1 \approx 6.71$ and $\lambda_2 \approx 3.86$ (with $\lambda_3 \approx 1.43$ being the smallest). The approximation using the two dominant eigenmodes is:
+
+\[
+\boxed{\tilde{\bX} = Z_1 \be_1 + Z_2 \be_2}
+\]
+
+This projects the 3D data onto the 2D subspace spanned by the two principal components with the most variance.
+
+\subsection*{Part (e): MSE of the approximation}
+
+The error is $\bX - \tilde{\bX} = Z_3 \be_3$. So:
+\begin{align*}
+\E[\|\bX - \tilde{\bX}\|^2] &= \E[\|Z_3 \be_3\|^2] = \E[Z_3^2] \|\be_3\|^2 = \lambda_3 \cdot 1 = \lambda_3.
+\end{align*}
+
+More generally, the MSE of a PCA approximation that keeps the top $m$ components equals the sum of the discarded eigenvalues.
+
+\[
+\boxed{\E[\|\bX - \tilde{\bX}\|^2] = \lambda_3 \approx 1.4288}
+\]
+
+This makes intuitive sense: the reconstruction error equals the total variance in the directions we threw away, which is $\lambda_3$ (the eigenvalue of the discarded component).
+
+\end{document}

@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{boxedminipage}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{EE 541 --- Spring 2026}
+\lhead{Homework \#3}
+\rfoot{Page \thepage}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\bK}{\mathbf{K}}
+
+\begin{document}
+
+\begin{center}
+{\Large \textbf{Homework \#3 --- Problem 1}} \\[6pt]
+{\large EE 541: A Computational Introduction to Deep Learning} \\[4pt]
+Spring 2026
+\end{center}
+
+\vspace{0.3cm}
+
+\section*{Problem 1: Linear MMSE Estimation}
+
+We want to find $\hat{Y} = w^T X$ minimizing $\E[(Y - \hat{Y})^2]$.
+The joint covariance matrix of $(X, Y)$ is
+\[
+\bK = \begin{bmatrix} 5 & 2 \\ 2 & 4 \end{bmatrix}.
+\]
+Here $X$ and $Y$ are both scalar (i.e.\ $n=1$), so $K_{XX} = 5$, $K_{XY} = 2$, and $K_{YY} = 4$. Since both are zero-mean, the linear MMSE estimator takes the form $\hat{Y} = wX$.
+
+\subsection*{Part (a): Find $w^*$}
+
+The MSE is
+\[
+J(w) = \E[(Y - wX)^2] = \E[Y^2] - 2w\E[XY] + w^2 \E[X^2] = K_{YY} - 2wK_{XY} + w^2 K_{XX}.
+\]
+Taking the derivative with respect to $w$ and setting it to zero:
+\[
+\frac{dJ}{dw} = -2K_{XY} + 2wK_{XX} = 0 \implies w^* = \frac{K_{XY}}{K_{XX}}.
+\]
+Substituting the values:
+\[
+\boxed{w^* = \frac{2}{5} = 0.4}
+\]
+
+So the linear MMSE estimator is $\hat{Y} = 0.4\,X$.
+
+\subsection*{Part (b): Minimum MSE}
+
+Plugging $w^*$ back into $J(w)$:
+\begin{align*}
+\text{MMSE} &= K_{YY} - 2w^* K_{XY} + (w^*)^2 K_{XX} \\
+&= 4 - 2\left(\frac{2}{5}\right)(2) + \left(\frac{2}{5}\right)^2 (5) \\
+&= 4 - \frac{8}{5} + \frac{4}{5} \\
+&= 4 - \frac{4}{5} = \frac{16}{5}.
+\end{align*}
+
+\[
+\boxed{\text{MMSE} = \frac{16}{5} = 3.2}
+\]
+
+\subsection*{Part (c): Equivalence with conditional expectation for Gaussian case}
+
+For jointly Gaussian random variables $(X, Y)$ with zero mean, the conditional distribution of $Y$ given $X$ is also Gaussian with
+\[
+\E[Y \mid X] = \mu_Y + \frac{K_{XY}}{K_{XX}}(X - \mu_X).
+\]
+Since both $X$ and $Y$ are zero-mean ($\mu_X = \mu_Y = 0$), this simplifies to
+\[
+\E[Y \mid X] = \frac{K_{XY}}{K_{XX}} X = w^* X.
+\]
+
+This is a well-known property of the multivariate Gaussian distribution. To see why it holds, recall that for jointly Gaussian variables, the conditional $Y \mid X$ is Gaussian with mean that is a \textit{linear} function of $X$. Since the MMSE estimator (without restriction to linear) is always $\E[Y \mid X]$, and for Gaussians $\E[Y \mid X]$ happens to be linear in $X$, the best estimator overall is linear. Thus:
+\[
+\boxed{w^* X = \frac{K_{XY}}{K_{XX}} X = \E[Y \mid X]}
+\]
+
+This confirms that the linear MMSE estimator coincides with the conditional mean.
+
+\subsection*{Part (d): Non-Gaussian case}
+
+The linear MMSE estimator depends \textit{only} on the first and second-order statistics (means and covariances) of $X$ and $Y$. It does not depend on the full joint distribution.
+
+Since $X$ and $Y$ have the same covariance matrix $\bK$ as before, the linear MMSE estimator is obtained by the same formula:
+\[
+\tilde{w} = \frac{K_{XY}}{K_{XX}} = \frac{2}{5} = 0.4.
+\]
+
+The MMSE achieved by this linear estimator is also the same:
+\[
+\text{MMSE}_{\text{linear}} = K_{YY} - \frac{K_{XY}^2}{K_{XX}} = 4 - \frac{4}{5} = \frac{16}{5} = 3.2.
+\]
+
+\fbox{\parbox{0.92\textwidth}{
+The linear MMSE estimator $\tilde{w} = 0.4$ is identical to part (a), and the MMSE achieved by this linear estimator is the same ($16/5 = 3.2$). This is because the linear MMSE depends only on second-order statistics (the covariance), not on the specific distribution. However, in the non-Gaussian case, the \textit{overall} MMSE (unrestricted $\E[Y \mid X]$) could be lower, since $\E[Y \mid X]$ may be a nonlinear function of $X$. The linear estimator is only guaranteed to be optimal among all estimators when the variables are jointly Gaussian.
+}}
+
+\end{document}
