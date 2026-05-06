@@ -1,26 +1,52 @@
-# EE 541 - Homework #3
+# Linear Models: MMSE, PCA, and Polynomial Regression
 
-**Name:** Mengjia Shang
-**Student ID:** 7338151449
+Three short modules covering the core estimation and dimensionality-reduction
+machinery underneath linear ML models — written as a self-contained reference
+with worked-out derivations and reproducible code.
 
-## Description
+## Modules
 
-Solutions for EE 541 Homework #3 (Spring 2026): Linear MMSE estimation, PCA / eigenanalysis, and polynomial regression.
+### `mmse_estimation/` — Linear Minimum Mean-Square-Error Estimation
 
-## File Listing
+LaTeX writeup deriving the linear MMSE estimator $\hat{Y} = w^\top X$ for
+zero-mean variables, the resulting MMSE in terms of the joint covariance,
+and the Gaussian case where the linear estimator coincides with the
+conditional expectation $\mathbb{E}[Y \mid X]$.
 
-### `q1/` - Problem 1: Linear MMSE Estimation
-- `problem1.tex` - LaTeX source
-- `problem1.pdf` - Compiled solution
+### `pca_eigenanalysis/` — Eigenanalysis of a Covariance Matrix
 
-### `q2/` - Problem 2: Eigenanalysis of Covariance Matrix and PCA
-- `problem2.tex` - LaTeX source
-- `problem2.pdf` - Compiled solution
+Eigendecomposition of a 3×3 covariance matrix from first principles:
+characteristic polynomial, eigenvectors, spectral decomposition
+$\mathbf{K} = \sum_k \lambda_k \mathbf{e}_k \mathbf{e}_k^\top$, the
+Karhunen–Loève expansion, and the closed-form reconstruction error of a
+two-component PCA approximation (it equals the discarded eigenvalue).
 
-### `q3/` - Problem 3: Polynomial Regression
-- `problem3.ipynb` - Jupyter notebook with code, figures, and analysis
-- `coeff.txt` - Best model coefficients (d=5, regularized)
-- `poly_fits.png` - Fitted polynomials vs true signal
-- `mse_vs_degree.png` - Train/test MSE vs polynomial degree
-- `mse_vs_alpha.png` - Train/test MSE vs regularization alpha
-- `requirements.txt` - Python dependencies
+### `polynomial_regression/` — Polynomial Ridge Regression
+
+NumPy implementation of polynomial regression on a synthetic 1-D signal:
+
+- Plain least squares for $d \in \{3, 5, 7, 9\}$ — diagnoses ill
+  conditioning of $\mathbf{X}^\top \mathbf{X}$ as degree grows.
+- $\ell_2$-regularized fit at $d = 5$ over a sweep of $\alpha$ — recovers
+  numerical stability and improves test MSE.
+- Bias-variance commentary backed by train/test MSE-vs-degree and
+  MSE-vs-$\alpha$ curves.
+
+Output artifacts (committed alongside the notebook):
+
+- `coeff.txt` — best regularized coefficient vector
+- `poly_fits.png`, `mse_vs_degree.png`, `mse_vs_alpha.png` — figures
+
+## Running
+
+```bash
+pip install -r polynomial_regression/requirements.txt
+jupyter notebook polynomial_regression/polynomial_regression.ipynb
+```
+
+The two LaTeX modules can be compiled with any `pdflatex`:
+
+```bash
+pdflatex mmse_estimation/mmse_estimation.tex
+pdflatex pca_eigenanalysis/pca_eigenanalysis.tex
+```
